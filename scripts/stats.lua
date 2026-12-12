@@ -89,4 +89,21 @@ function stats.get(sctx, key)
   return cached
 end
 
+--- Items (or fluid units) produced in the last minute, summed over the context's surfaces.
+function stats.last_minute(sctx, key)
+  local ckey = "1m:" .. key
+  local cached = sctx.cache[ckey]
+  if cached then return cached end
+  local kind, name = common.split(key)
+  local made = 0
+  if kind == "item" or kind == "fluid" then
+    local precision = defines.flow_precision_index.one_minute
+    for _, st in ipairs(flow_objects(sctx, kind)) do
+      made = made + window_count(st, name, "input", precision)
+    end
+  end
+  sctx.cache[ckey] = made
+  return made
+end
+
 return stats

@@ -8,6 +8,7 @@
 --   remote.call("fac_tracker", "get_stage", force) -> { index, count, id, name, progress, done }
 --   remote.call("fac_tracker", "get_actions", player) -> { {type, key, title, reason, weight, score}, ... }
 --   remote.call("fac_tracker", "refresh", force)      -- run an analysis pass now
+--   remote.call("fac_tracker", "add_goal", force, item_or_fluid_name, rate_per_minute)
 
 local common = require("scripts.common")
 local core = require("scripts.core")
@@ -87,6 +88,23 @@ local function get_actions(p)
   return out
 end
 
+local function add_goal(f, item, rate)
+  local force = resolve_force(f)
+  if not force then error("fac_tracker.add_goal: unknown force") end
+  local key
+  if prototypes.item[item] then key = "item/" .. item
+  elseif prototypes.fluid[item] then key = "fluid/" .. item
+  else error("fac_tracker.add_goal: unknown item or fluid " .. tostring(item)) end
+  if type(rate) ~= "number" or rate <= 0 then error("fac_tracker.add_goal: rate must be above 0") end
+  local fdata = core.force_data(force)
+  for i, g in ipairs(fdata.goals) do
+    if g.key == key then table.remove(fdata.goals, i) break end
+  end
+  fdata.goals[#fdata.goals + 1] = { key = key, rate = rate, created = game.tick }
+  core.refresh_force(force)
+  return true
+end
+
 local function refresh(f)
   local force = resolve_force(f)
   if force then core.refresh_force(force) end
@@ -95,6 +113,7 @@ end
 function remote_api.register()
   remote.add_interface("fac_tracker", {
     refresh = refresh,
+    add_goal = add_goal,
     add_milestone = add_milestone,
     get_stage = get_stage,
     get_actions = get_actions,

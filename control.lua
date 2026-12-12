@@ -7,6 +7,7 @@ local analyzer = require("scripts.analyzer")
 local core = require("scripts.core")
 local gui = require("scripts.gui")
 local remote_api = require("scripts.remote")
+local goals = require("scripts.goals")
 
 local TOGGLE = "fac-tracker-toggle"
 
@@ -87,6 +88,27 @@ end)
 
 script.on_event(defines.events.on_forces_merged, function(e)
   storage.forces[e.source_index] = nil
+end)
+
+-- Producers of goal items being placed or set up: lets goals show "settling".
+local function on_producer_built(e) goals.note_producer(e.entity) end
+for _, id in ipairs({
+  defines.events.on_built_entity,
+  defines.events.on_robot_built_entity,
+  defines.events.on_space_platform_built_entity,
+  defines.events.script_raised_built,
+  defines.events.script_raised_revive,
+}) do
+  script.on_event(id, on_producer_built, goals.BUILD_FILTER)
+end
+
+script.on_event(defines.events.on_gui_closed, function(e)
+  -- Closing a machine's GUI is when a hand-picked recipe has been chosen.
+  if e.entity then goals.note_producer(e.entity) end
+end)
+
+script.on_event(defines.events.on_entity_settings_pasted, function(e)
+  goals.note_producer(e.destination)
 end)
 
 script.on_event(defines.events.on_research_finished, function(e)

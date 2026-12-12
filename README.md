@@ -30,6 +30,11 @@ Factorio mod (Space Age optional) that answers two questions at any moment:
 - **Raw resources:** anything mined from ore patches, trees, plants or fish counts as raw,
   even when a locked recipe can also make it (Space Age asteroid crushing makes iron ore).
   Pumped fluids are raw when no recipe makes them or their tiles exist on Nauvis (water).
+- **Rate goals** replace the spec's "2 minutes of statistics" rule with four statuses:
+  *Waiting* (production started less than 1 minute ago), *Settling* (below target but a
+  machine for the item was placed or set up within the rate window, or the last minute
+  already meets the target), *Not satisfied* (below target, nothing added recently, or
+  never produced) and *Met*. Only *Not satisfied* goals feed the Missing and Next tabs.
 - **Power on (open question 2):** one steam engine and one electric mining drill placed.
 - **Ranking:** actions are sorted by weight tier first (current milestone, then goals,
   then next milestone), then by `weight / cost`, then by how many conditions they

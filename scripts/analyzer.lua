@@ -13,13 +13,13 @@ local graph = require("scripts.graph")
 local stats = require("scripts.stats")
 local milestones = require("scripts.milestones")
 local recommender = require("scripts.recommender")
+local goals = require("scripts.goals")
 
 local analyzer = {}
 
 local MET = common.MET
 local MAX_DEPTH = 12
 local MAX_NODES = 4000          -- cap on recipe-tree nodes visited per pass
-local GOAL_GRACE_TICKS = 2 * 60 * 60
 local MAX_STORED_ACTIONS = 20
 
 local lname = common.lname
@@ -423,14 +423,11 @@ function analyzer.run(force, fdata, surfaces)
   end
 
   -- Player rate goals (weight 2). They show in Missing but never change the stage.
+  -- Only "unsatisfied" goals block; waiting and settling ones are left alone.
   for _, g in ipairs(fdata.goals) do
-    local st = stats.get(sctx, g.key)
-    local pending = game.tick - g.created < GOAL_GRACE_TICKS
-    local ratio = g.rate > 0 and st.rate / g.rate or 1
-    out.goals[#out.goals + 1] = {
-      key = g.key, rate = g.rate, current = st.rate, consumed = st.consumed, ratio = ratio, pending = pending,
-    }
-    if not pending and ratio < MET then
+    local row = goals.evaluate(g, sctx)
+    out.goals[#out.goals + 1] = row
+    if row.status == "unsatisfied" then
       blockers[#blockers + 1] = {
         cond = { type = "rate", key = g.key, rate = g.rate }, weight = 2,
         root = { label = { "fac-tracker.goal-label", lname(g.key) } },

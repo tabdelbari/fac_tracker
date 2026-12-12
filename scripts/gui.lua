@@ -18,6 +18,13 @@ local TYPE_COLOR = {
   build = { 0.55, 1, 0.55 },
 }
 
+local GOAL_STATUS_COLOR = {
+  met = common.GREEN,
+  settling = common.YELLOW,
+  waiting = common.GREY,
+  unsatisfied = common.RED,
+}
+
 --- Set by control.lua: called after a change that needs a new analysis pass.
 gui.on_change = function(force) end
 
@@ -239,7 +246,7 @@ function signatures.goals(player, a)
   local fdata = storage.forces[player.force.index]
   local goals = {}
   for _, g in ipairs(a.goals) do
-    goals[#goals + 1] = { g.key, common.fmt(g.rate), common.fmt(g.current), g.pending }
+    goals[#goals + 1] = { g.key, common.fmt(g.rate), common.fmt(g.current), common.fmt(g.last_minute), g.status }
   end
   return serialize({ fdata.preset, a.milestones, goals })
 end
@@ -280,14 +287,13 @@ function builders.goals(player, c, a)
     local row = add_row(c)
     add_icon(row, g.key, { "fac-tracker.open-pedia" }, { kind = "open_item", key = g.key })
     add_label(row, common.lname(g.key)).style.horizontally_stretchable = true
-    if g.pending then
-      add_label(row, { "fac-tracker.goal-pending", common.fmt(g.rate) }, nil, common.GREY)
-    else
-      local l = add_label(row, { "fac-tracker.rate-line", common.fmt(g.current), common.fmt(g.rate) }, nil,
-        common.status_color(g.ratio))
-      l.tooltip = { "fac-tracker.rate-tooltip", common.fmt(g.current), common.fmt(g.rate),
-        common.fmt(g.consumed), common.fmt(math.max(0, g.rate - g.current)) }
-    end
+    local color = GOAL_STATUS_COLOR[g.status] or common.GREY
+    local l = add_label(row, { "fac-tracker.rate-line", common.fmt(g.current), common.fmt(g.rate) }, nil, color)
+    l.tooltip = { "fac-tracker.goal-tooltip", common.fmt(g.current), common.fmt(g.last_minute),
+      common.fmt(g.rate), common.fmt(g.consumed), common.fmt(math.max(0, g.rate - g.current)) }
+    local s = add_label(row, { "fac-tracker.goal-" .. g.status }, "bold_label", color)
+    s.tooltip = { "fac-tracker.goal-" .. g.status .. "-tooltip" }
+    s.style.minimal_width = 90
     row.add { type = "sprite-button", style = "tool_button_red", sprite = "utility/trash",
       tooltip = { "fac-tracker.remove-goal" }, tags = tag { kind = "remove_goal", key = g.key } }
   end
