@@ -15,6 +15,10 @@ Tells you what to do next and what is holding you back: your progression stage, 
 
 MIT
 
+## Source URL
+
+https://github.com/tabdelbari/fac_tracker
+
 ## Description
 
 Lost in the tech tree, or stalled and not sure why? **Fac Tracker** adds one small panel that answers two questions at any moment: *what should I do next*, and *what is holding me back*.
@@ -49,6 +53,9 @@ Lost in the tech tree, or stalled and not sure why? **Fac Tracker** adds one sma
 ### For mod authors
 Register your own milestones through the remote interface `fac_tracker`:
 `add_milestone(preset, milestone)`, `get_stage(force)`, `get_actions(player or force)`, `add_goal(force, item, rate)`, `refresh(force)`. Condition types: `tech`, `item_produced`, `rate`, `entity`, `rockets`, `platforms`, `planet`.
+
+### Source
+Source code, issues and suggestions: https://github.com/tabdelbari/fac_tracker
 
 ### Console commands
 `/fac-tracker-rate <item>`, `/fac-tracker-profile`, `/fac-tracker-refresh`, `/fac-tracker-reset`.
