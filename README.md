@@ -5,7 +5,7 @@ Factorio mod (Space Age optional) that answers two questions at any moment:
 
 ## What is implemented
 
-| Spec area | Status |
+| Feature | Status |
 | --- | --- |
 | Shortcut button + `Ctrl+Shift+P` hotkey, movable panel, compact HUD | Done |
 | Next tab: stage, progress bar, ranked actions (Research / Craft / Build), reasons, pins, click actions | Done |
@@ -19,23 +19,22 @@ Factorio mod (Space Age optional) that answers two questions at any moment:
 | English and French locales | Done |
 | Settings (preset, refresh interval, rate window, rate scope, HUD, max actions) | Done |
 
-### Choices made where the spec was open
+### Design choices
 
-- **Factorio 2.1:** the spec says 2.0, but the installed game is 2.1.25 and 2.1 will not
-  load a mod marked 2.0. `info.json` targets 2.1. The code also handles 2.1 API changes
+- **Factorio 2.1:** the mod targets 2.1, which will not load a mod marked 2.0. The code also handles 2.1 API changes
   (recipe `categories` array, `mine-entity` trigger `entities` list).
-- **Rate units (open question 1):** settled by the 2.1 API docs. `get_flow_count` without
-  `count` returns the window average in items (or fluid units) per minute. Early in a save
+- **Rate units:** per the 2.1 API docs, `get_flow_count` without `count`
+  returns the window average in items (or fluid units) per minute. Early in a save
   the 10-minute window is not full yet, so rates read low for the first 10 minutes.
 - **Raw resources:** anything mined from ore patches, trees, plants or fish counts as raw,
   even when a locked recipe can also make it (Space Age asteroid crushing makes iron ore).
   Pumped fluids are raw when no recipe makes them or their tiles exist on Nauvis (water).
-- **Rate goals** replace the spec's "2 minutes of statistics" rule with four statuses:
+- **Rate goals** have four statuses:
   *Waiting* (production started less than 1 minute ago), *Settling* (below target but a
   machine for the item was placed or set up within the rate window, or the last minute
   already meets the target), *Not satisfied* (below target, nothing added recently, or
   never produced) and *Met*. Only *Not satisfied* goals feed the Missing and Next tabs.
-- **Power on (open question 2):** one steam engine and one electric mining drill placed.
+- **Power on:** one steam engine and one electric mining drill placed.
 - **Ranking:** actions are sorted by weight tier first (current milestone, then goals,
   then next milestone), then by `weight / cost`, then by how many conditions they
   unblock. Research costs and build shortfalls are not on the same scale, so a pure

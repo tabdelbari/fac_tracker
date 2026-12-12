@@ -2,7 +2,7 @@
 --
 -- Rates come from get_flow_count without sample_index or count: per the 2.1
 -- API docs this is the average over the whole precision window, normalised to
--- items (or fluid units) per minute. This settles spec open question 1.
+-- items (or fluid units) per minute.
 
 local common = require("scripts.common")
 

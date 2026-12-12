@@ -1,6 +1,6 @@
 -- Scoring, deduplication and ranking of actions.
 --
--- Score = blocker weight x (1 / estimated cost), as in the spec. Actions are
+-- Score = blocker weight x (1 / estimated cost). Actions are
 -- sorted by weight tier first (current milestone 3, player goals 2, next
 -- milestone 1) and then by score, because research costs (units x seconds)
 -- and build costs (items/min shortfall) are not on the same scale and the raw

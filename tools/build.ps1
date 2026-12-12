@@ -1,6 +1,6 @@
 # Builds the Mod Portal zip from the last commit: dist/fac_tracker_<version>.zip
 # containing a single folder fac_tracker_<version>/ with info.json at its top.
-# Files marked export-ignore in .gitattributes (spec, tools, git files) are left out.
+# Files marked export-ignore in .gitattributes (tools, git files) are left out.
 #
 # Usage, from anywhere:   powershell -ExecutionPolicy Bypass -File tools\build.ps1
 
