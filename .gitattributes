@@ -1,3 +1,9 @@
 * text=auto eol=lf
 *.png binary
 *.zip binary
+
+# Kept in the repo, left out of the Mod Portal zip (tools/build.ps1 uses git archive).
+.gitattributes export-ignore
+.gitignore export-ignore
+tools/ export-ignore
+PORTAL.md export-ignore

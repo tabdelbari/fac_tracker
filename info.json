@@ -4,7 +4,7 @@
   "title": "Fac Tracker",
   "author": "Abdelbari",
   "factorio_version": "2.1",
-  "description": "An in-game panel that shows your current progression stage, a short ranked list of next steps (research, craft, build), and what is holding you back: locked technologies, items never produced and production rates below target.",
+  "description": "A panel that tells you what to do next and what is holding you back: your progression stage, ranked next steps (research, craft, build), locked technologies, items never produced and production rates below target. Supports Space Age.",
   "dependencies": [
     "base >= 2.1.0",
     "? space-age >= 2.1.0"

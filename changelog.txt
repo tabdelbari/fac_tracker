@@ -1,0 +1,21 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.2.0
+Date: 2026-12-12
+  Features:
+    - Rate goals now show one of four statuses: Met, Waiting, Settling or Not satisfied.
+    - Goals are judged after 1 minute of production instead of 2 minutes after being added.
+    - A goal shows Settling when a machine for its item was just placed or set up, or when the last minute already meets the target.
+    - Added the add_goal remote call.
+  Changes:
+    - Only goals that are Not satisfied feed the Missing and Next tabs.
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 2026-12-12
+  Features:
+    - Panel with Next, Missing and Goals tabs, opened with a shortcut button or Ctrl+Shift+P.
+    - Compact HUD with the current stage and the first next step.
+    - Vanilla and Space Age milestone presets.
+    - Ranked Research, Craft and Build actions with a one-line reason each.
+    - Recipe-tree bottleneck search for production rates.
+    - Remote interface for other mods: add_milestone, get_stage, get_actions, refresh.
+    - English and French translations.
