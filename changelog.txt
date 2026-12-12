@@ -1,4 +1,13 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.3.0
+Date: 2026-12-12
+  Changes:
+    - The on-screen panel now shows only the actions you pin. With nothing pinned it is hidden.
+  Features:
+    - "Show pinned actions on screen" switch at the bottom of the Next tab.
+    - Close button on the on-screen panel to hide it quickly.
+    - Click an action's icon in the on-screen panel to run it.
+---------------------------------------------------------------------------------------------------
 Version: 0.2.0
 Date: 2026-12-12
   Features:

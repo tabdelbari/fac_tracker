@@ -123,6 +123,10 @@ end)
 script.on_event(defines.events.on_runtime_mod_setting_changed, function(e)
   if e.setting == "fac-tracker-refresh-interval" then
     register_timer()
+  elseif e.setting == "fac-tracker-show-hud" then
+    -- Toggled from the panel, the HUD's close button or the settings menu.
+    local player = e.player_index and game.get_player(e.player_index)
+    if player then gui.render(player) end
   elseif string.find(e.setting, "^fac%-tracker%-") then
     if e.player_index then
       local player = game.get_player(e.player_index)

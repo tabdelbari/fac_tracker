@@ -27,7 +27,7 @@ Lost in the tech tree, or stalled and not sure why? **Fac Tracker** adds one sma
 - Your current progression stage and a progress bar.
 - Up to 5 ranked actions, each tagged **Research**, **Craft** or **Build**, with a one-line reason, for example *"Plastic bar: 12/min of 90/min needed for Chemical and military science"*.
 - Click a research action to open it in the tech tree, a craft action to hand-craft it, anything else to open the Factoriopedia.
-- Pin an action to keep it on top.
+- Pin an action to keep it on top and show it in a small on-screen panel. Nothing pinned, nothing on screen.
 
 ### Missing tab
 - **Locked technologies** the stage needs, with prerequisites left and science packs you have never made.
@@ -44,7 +44,7 @@ Lost in the tech tree, or stalled and not sure why? **Fac Tracker** adds one sma
 - 2.x trigger technologies (craft, build or mine something to unlock) are understood.
 
 ### Details
-- Shortcut-bar button and `Ctrl+Shift+P`. Optional compact HUD in the top-left.
+- Shortcut-bar button and `Ctrl+Shift+P`.
 - Runs every 5 seconds (configurable), never every tick. One analysis pass takes about a millisecond.
 - Multiplayer safe: progress and goals are shared by the force, pins and HUD are per player.
 - Changes no game content: safe to add to or remove from an existing save.

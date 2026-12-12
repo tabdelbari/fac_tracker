@@ -7,7 +7,7 @@ Factorio mod (Space Age optional) that answers two questions at any moment:
 
 | Feature | Status |
 | --- | --- |
-| Shortcut button + `Ctrl+Shift+P` hotkey, movable panel, compact HUD | Done |
+| Shortcut button + `Ctrl+Shift+P` hotkey, movable panel, on-screen panel of pinned actions | Done |
 | Next tab: stage, progress bar, ranked actions (Research / Craft / Build), reasons, pins, click actions | Done |
 | Missing tab: locked technologies, items never produced, rates below target | Done |
 | Goals tab: preset switch, milestone list, mark done, rate targets (add / remove) | Done |

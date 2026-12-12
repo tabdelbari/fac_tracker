@@ -1,4 +1,4 @@
--- Panel (Next / Missing / Goals tabs), compact HUD and GUI event handlers.
+-- Panel (Next / Missing / Goals tabs), on-screen panel of pinned actions, GUI event handlers.
 -- Vanilla styles only.
 
 local common = require("scripts.common")
@@ -142,7 +142,8 @@ function signatures.next(player, a)
   for _, act in ipairs(visible_actions(player, a)) do
     acts[#acts + 1] = { act.key, act.type, act.title, act.reason, p.pins[act.key] or false }
   end
-  return serialize({ a.stage, a.stage_count, a.stage_name, math.floor(a.progress * 100), a.done, acts })
+  return serialize({ a.stage, a.stage_count, a.stage_name, math.floor(a.progress * 100), a.done, acts,
+    gui.hud_enabled(player) })
 end
 
 function builders.next(player, c, a)
@@ -182,6 +183,10 @@ function builders.next(player, c, a)
     row.add { type = "checkbox", state = p.pins[act.key] or false, caption = { "fac-tracker.pin" },
       tooltip = { "fac-tracker.pin-tooltip" }, tags = tag { kind = "pin", key = act.key } }
   end
+
+  c.add { type = "line" }
+  c.add { type = "checkbox", state = gui.hud_enabled(player), caption = { "fac-tracker.hud-toggle" },
+    tooltip = { "fac-tracker.hud-toggle-tooltip" }, tags = tag { kind = "hud_toggle" } }
 end
 
 function signatures.missing(player, a)
@@ -382,29 +387,51 @@ function gui.rebuild(player)
   if was_open then gui.open(player) else gui.update_hud(player, gui.get_analysis(player)) end
 end
 
+--- Actions the player pinned that are still recommended, in ranking order.
+local function pinned_actions(player, a)
+  local p = gui.pdata(player.index)
+  local out = {}
+  for _, act in ipairs(a.actions) do
+    if p.pins[act.key] then out[#out + 1] = act end
+  end
+  return out
+end
+
+function gui.hud_enabled(player)
+  return player.mod_settings["fac-tracker-show-hud"].value
+end
+
+function gui.set_hud_enabled(player, enabled)
+  player.mod_settings["fac-tracker-show-hud"] = { value = enabled }
+end
+
+--- The on-screen HUD shows only what the player pinned. Nothing pinned, no HUD.
 function gui.update_hud(player, a)
   local p = gui.pdata(player.index)
   local hud = player.gui.left[HUD]
-  if not player.mod_settings["fac-tracker-show-hud"].value or not a then
+  local pinned = (a and gui.hud_enabled(player)) and pinned_actions(player, a) or {}
+  if #pinned == 0 then
     if hud then hud.destroy() end
     p.hud_sig = nil
     return
   end
-  local first = visible_actions(player, a)[1]
-  local sig = serialize({ a.stage_name, a.done, first and first.key, first and first.title })
+  local rows = {}
+  for _, act in ipairs(pinned) do rows[#rows + 1] = { act.key, act.type, act.title, act.reason } end
+  local sig = serialize(rows)
   if hud and p.hud_sig == sig then return end
   p.hud_sig = sig
 
   if hud then hud.clear() else hud = player.gui.left.add { type = "frame", name = HUD, direction = "vertical" } end
-  if a.done then
-    add_label(hud, { "fac-tracker.hud-done" }, "bold_label", common.GREEN)
-  else
-    add_label(hud, { "fac-tracker.hud-stage", a.stage_name }, "bold_label")
-  end
-  if first then
+  local head = add_row(hud)
+  add_label(head, { "fac-tracker.hud-title" }, "bold_label").style.horizontally_stretchable = true
+  head.add { type = "sprite-button", style = "frame_action_button", sprite = "utility/close",
+    tooltip = { "fac-tracker.hud-hide" }, tags = tag { kind = "hud_off" } }
+  for _, act in ipairs(pinned) do
     local row = add_row(hud)
-    add_small_sprite(row, first.sprite)
-    add_label(row, { "", { "fac-tracker.type-" .. first.type }, " ", first.title })
+    local icon = add_icon(row, act.sprite, act.reason, { kind = "action", key = act.key })
+    icon.style.size = 28
+    local l = add_label(row, { "", { "fac-tracker.type-" .. act.type }, " ", act.title })
+    l.tooltip = act.reason
   end
 end
 
@@ -494,6 +521,9 @@ function gui.on_click(event)
   local kind = t.kind
   if kind == "close" then
     gui.close(player)
+  elseif kind == "hud_off" then
+    gui.set_hud_enabled(player, false)
+    gui.render(player)
   elseif kind == "action" then
     gui.run_action(player, t.key)
   elseif kind == "open_tech" then
@@ -527,10 +557,15 @@ end
 
 function gui.on_checked(event)
   local el, t, player = event_context(event)
-  if not el or t.kind ~= "pin" then return end
-  local p = gui.pdata(player.index)
-  p.pins[t.key] = el.state or nil
-  gui.render(player)
+  if not el then return end
+  if t.kind == "pin" then
+    local p = gui.pdata(player.index)
+    p.pins[t.key] = el.state or nil
+    gui.render(player)
+  elseif t.kind == "hud_toggle" then
+    gui.set_hud_enabled(player, el.state)
+    gui.render(player)
+  end
 end
 
 function gui.on_selection(event)
